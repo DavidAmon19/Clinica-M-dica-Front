@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard WhatsApp - Clínica</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Dashboard WhatsApp - Confirmação de Agendamentos</h1>
+        </div>
+
+        <div class="metrics-grid">
+            <div class="metric-card blue">
+                <div class="metric-number" id="mensagensEnviadas">0</div>
+                <div class="metric-label">Mensagens enviadas</div>
+            </div>
+            <div class="metric-card green">
+                <div class="metric-number" id="confirmados">0</div>
+                <div class="metric-label">Confirmados</div>
+            </div>
+            <div class="metric-card red">
+                <div class="metric-number" id="cancelados">0</div>
+                <div class="metric-label">Cancelados</div>
+            </div>
+            <div class="metric-card gray">
+                <div class="metric-number" id="totalProcedimentos">0</div>
+                <div class="metric-label">Total de procedimentos</div>
+            </div>
+        </div>
+
+        <div class="section-card daily-metrics">
+            <h2 class="section-title">Mensagens Enviadas por Dia</h2>
+            <div class="daily-stats" id="dailyStats">
+                <div class="loading">Carregando estatísticas diárias...</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="section-card">
+                <h2 class="section-title">Confirmações de Agendamento</h2>
+
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Data</label>
+                        <input type="date" id="dataFiltro">
+                    </div>
+                    <div class="filter-group">
+                        <label>Procedimento</label>
+                        <select id="procedimentoFiltro">
+                            <option value="">Todos</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Status</label>
+                        <select id="statusFiltro">
+                            <option value="">Todos</option>
+                            <option value="confirmado">Confirmado</option>
+                            <option value="enviado">Enviado</option>
+                            <option value="cancelado">Cancelado</option>
+                            <option value="pendente">Pendente</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" style="align-self: end;">
+                        <button class="btn btn-primary" onclick="aplicarFiltros()">Filtrar</button>
+                    </div>
+                </div>
+
+                <div class="search-container">
+                    <input type="text" class="search-box" id="searchBox"
+                        placeholder="Buscar por nome, número do paciente, código ou telefone..."
+                        onkeyup="searchConfirmations()">
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="loading" id="loading">Carregando dados...</div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome do paciente</th>
+                                <th>Procedimento</th>
+                                <th>Data</th>
+                                <th>Hora</th>
+                                <th>Status</th>
+                                <th>Telefone</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="confirmationsTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px; color: #718096;">
+                                    Carregue os dados para visualizar as confirmações
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <div>
+                <div class="section-card">
+                    <h3 class="section-title">Confirmações</h3>
+                    <div class="chart-container">
+                        <div class="pie-chart confirmados-pendentes" id="pieChart"></div>
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #34a853;"></div>
+                                <span>Confirmados</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #4285f4;"></div>
+                                <span>Pendentes</span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ea4335;"></div>
+                                <span>Cancelado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card" style="margin-top: 20px;">
+                    <h3 class="section-title">Agendamentos por Procedimento</h3>
+                    <div class="chart-container">
+                        <div class="bar-chart" id="barChart">
+                            <div class="bar" style="height: 80%;">
+                                <div class="bar-label">Consulta</div>
+                            </div>
+                            <div class="bar" style="height: 65%;">
+                                <div class="bar-label">Ressonância</div>
+                            </div>
+                            <div class="bar" style="height: 45%;">
+                                <div class="bar-label">Raio-X</div>
+                            </div>
+                            <div class="bar" style="height: 30%;">
+                                <div class="bar-label">Exames</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="reenviarModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reenviar Mensagem</h3>
+                <p>Tem certeza que deseja reenviar a mensagem para este paciente?</p>
+            </div>
+            <div class="modal-body">
+                <p><strong>Paciente:</strong> <span id="modalPaciente"></span></p>
+                <p><strong>Telefone:</strong> <span id="modalTelefone"></span></p>
+                <p><strong>Agendamento:</strong> <span id="modalAgendamento"></span></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-success" onclick="confirmarReenvio()">Reenviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
